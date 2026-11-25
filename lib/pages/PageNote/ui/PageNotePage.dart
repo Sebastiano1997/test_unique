@@ -90,7 +90,10 @@ class _PageNotePageState extends State<PageNotePage> {
               icon: const Icon(Icons.arrow_forward),
               onPressed: () => setState(() => _selectedNote = note.father),
             ),
-            onTap: () => setState(() => _selectedNote = note.father),
+            settings: [
+              IconButton(onPressed: () => setState(() => _selectedNote = note.father), icon: Icon(Icons.touch_app_rounded))
+            ],
+
           ),
       ],
     );
