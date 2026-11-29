@@ -1,7 +1,9 @@
 
 
 import 'package:flutter/cupertino.dart';
+import 'package:test_unique/dependencies/services/ISaveLoad.dart';
 import 'package:test_unique/management_list_translation.dart';
+import 'package:test_unique/pages/PageNote/Modules/Module1/DAL/Module1DAL.dart';
 import 'package:test_unique/pages/PageOut/model/PageOutModel.dart';
 import '../../DM/Module1DM.dart';
 
@@ -9,29 +11,20 @@ import '../../Service/Module1Service.dart';
 
 import 'package:flutter/foundation.dart';
 
+
 class PageNoteVM extends ChangeNotifier {
   PageNoteVM()
   {
-    sections = [
-      Section1(
-        vm: this,
-        name: 'section1',
-        notes: [
-          Note11(vm: this)..title="t"..subtitle="s"
-            ..items=[
-              NoteItem111(text: "text",expretionValue: "10",key: "key")
-            ],
-        ],
-      ),
-    ];
-
-    aduSection=ADU<Section1>(sections,callBack: () async =>notifyListeners());
+    dal=PageNoteDAL(this);
 
   }
 
   // DM
 
   late List<Section1> sections;
+
+  // M
+  late PageNoteDAL dal;
 
   // VM
 
@@ -64,11 +57,29 @@ class PageNoteVM extends ChangeNotifier {
   // --------------------------------
 
   Future<void> save() async {
-    // TODO: Implementare salvataggio
+    await dal.save(this);
   }
 
   Future<void> load() async {
-    // TODO: Implementare caricamento
+    var item=await dal.load();
+
+    // copy DM
+    this.sections=item?.sections??[];
+    if(this.sections.isEmpty)
+      sections = [
+        Section1(
+          vm: this,
+          name: 'section1',
+          notes: [
+            Note11(vm: this)..title="t"..subtitle="s"
+              ..items=[
+                NoteItem111(text: "text",expretionValue: "10",key: "key")
+              ],
+          ],
+        ),
+      ];
+
+    aduSection=ADU<Section1>(this.sections,callBack: () async =>notifyListeners());
   }
 
   // --------------------------------
@@ -237,4 +248,29 @@ class NoteItem111  implements IItemForManagement{
   NoteItem111 toCopy() {
     return NoteItem111(text: text,expretionValue:expretionValue,isChecked:isChecked,key: key)..dateTime=dateTime;
   }
+}
+
+
+abstract class IPageNoteVM
+{
+  late List<Section1> sections;
+}
+abstract class ISection1
+{
+  late String name;
+  late List<Note11> notes;
+}
+abstract class INote11
+{
+  late String title;
+  late String subtitle;
+  late List<NoteItem111> items;
+}
+abstract class INoteItem111
+{
+  late String text;
+  late String expretionValue;
+  late bool isChecked;
+  late String key;
+  late DateTime? dateTime;
 }
