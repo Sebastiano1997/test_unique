@@ -126,7 +126,7 @@ class PageOutViewModel extends ChangeNotifier
 
   String getExpressionFromSection(SectionOut section)
   {
-    List<Out> list=this.list.where((i)=>i.section==section).toList();
+    List<Out> list=this.list.where((i)=>i.section.name==section.name).toList();
     if(list.isEmpty) return "-";
     String expression=list.map((i)=>i.value).join("+");
 
