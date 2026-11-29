@@ -1,23 +1,29 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:test_unique/pages/PageNote/Main/UI/ComponentE.dart';
 
+import '../../../../../../management_list_translation.dart';
 import '../VM/Module1ViewModel.dart';
 
-class _Module1ViewBody extends StatelessWidget {
-  const _Module1ViewBody();
+class _PageNoteVBody extends StatelessWidget {
+  _PageNoteVBody();
+
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<Module1ViewModel>(
+  Widget build(BuildContext contextWidget) {
+
+    return Consumer<PageNoteVM>(
       builder: (context, viewModel, child) {
         return Column(
           children: [
-            tabs(viewModel),
-            if (viewModel.selectedNoteItem11 != null && viewModel.selectedNoteItem11 == null)
-              bodySection(viewModel)
-            else if (viewModel.selectedNoteItem11 != null)
-              Text("...")
+            tabs(context, viewModel),
+            if (viewModel.selectedSection1 != null &&
+                viewModel.selectedNote11 == null)
+              bodySection(context, viewModel)
+            else if (viewModel.selectedNote11 != null)
+              bodyNote(context, viewModel)
             else
               Text("void"),
           ],
@@ -26,14 +32,33 @@ class _Module1ViewBody extends StatelessWidget {
     );
   }
 
-  Widget tabs(Module1ViewModel viewModel) {
+  Widget tabs(BuildContext context, PageNoteVM viewModel) {
     return Row(
       children: [
-        IconButton(onPressed: () {}, icon: Icon(Icons.add)),
+        IconButton(
+          onPressed: () async {
+            ManagementList.openManagementPopup<Section1>(
+              dialogContext: context,
+              adu: viewModel.aduSection,
+              newItem: () {
+                return Section1(vm: viewModel);
+              },
+              getChild: (Section1 p1) {
+                return containerTextField(
+                  child: TextField(
+                    controller: TextEditingController(text: p1.name),
+                    onChanged: (v) => p1.name = v,
+                  ),
+                );
+              },
+            );
+          },
+          icon: Icon(Icons.add),
+        ),
         for (var i in viewModel.sections)
           TextButton(
             onPressed: () {
-              viewModel.onSelectSection1(i);
+              viewModel.selectSection1(i);
             },
             child: Text(i.name),
           ),
@@ -41,124 +66,289 @@ class _Module1ViewBody extends StatelessWidget {
     );
   }
 
-  Widget bodySection(Module1ViewModel viewModel) {
-    if (viewModel.selectedSectionNote1 == null) return Text("viewModel.selectedSectionNote1==null");
+  Widget bodySection(BuildContext context, PageNoteVM viewModel) {
+    if (viewModel.selectedSection1 == null)
+      return Text("viewModel.selectedSectionNote1==null");
 
     return ComponentE3(
-      title: Text(viewModel.selectedSectionNote1!.name),
+      title: Text(viewModel.selectedSection1!.name),
       children: [
-        for (var i in viewModel.selectedSectionNote1!.items)
+        IconButton(
+          onPressed: () async {
+            ManagementList.openManagementPopup<Note11>(
+              dialogContext: context,
+              adu: viewModel.selectedSection1!.aduNote11,
+              newItem: () {
+                return Note11(vm: viewModel);
+              },
+              getChild: (Note11 p1) {
+                return Column(
+                  children: [
+                    containerTextField(
+                      child: TextField(
+                        controller: TextEditingController(text: p1.title),
+                        onChanged: (v) => p1.title = v,
+                      ),
+                    ),
+                    containerTextField(
+                      child: TextField(
+                        controller: TextEditingController(text: p1.subtitle),
+                        onChanged: (v) => p1.subtitle = v,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+          icon: Icon(Icons.settings),
+        ),
+        for (var i in viewModel.selectedSection1!.notes)
           TextButton(
-            onPressed: () => viewModel.onSelectNote11(i),
-            child: Text(i.title + "\r\n" + i.subtitleForSection),
+            onPressed: () => viewModel.selectNote11(i),
+            child: Text(i.title + "\r\n" + i.subtitle),
           ),
       ],
     );
   }
 
-  Widget bodyNote(Module1ViewModel viewModel) {
-    if (viewModel.selectedNoteItem11 == null) return Text("viewModel.selectedNoteItem11==null");
-
-    return ComponentE3(
-      title: Text(viewModel.selectedSectionNote1!.name),
-      children: [
-        for (var i in viewModel.selectedSectionNote1!.items)
-          TextButton(
-            onPressed: () => viewModel.onSelectNote11(i),
-            child: Text(i.title + "\r\n" + i.subtitleForSection),
-          ),
-      ],
-    );
-  }
-
-  Widget bodyNote1(Module1ViewModel viewModel) {
-    if (viewModel.selectedNoteItem11 == null) return Text("viewModel.selectedNoteItem11==null");
-
-    var item=viewModel.selectedSectionNote1!;
-    return ComponentE3(
-      title: containerTextField(
-        child: TextField(
-          onChanged: (v)=>item.setTitle(v),
-          controller: TextEditingController(text: viewModel.selectedNoteItem11!.title),),
+  Widget bodyNote(BuildContext context, PageNoteVM viewModel) {
+    return Expanded(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          bodyNoteHeader(context, viewModel),
+          bodyNoteBody(viewModel),
+          bodyNoteSend(viewModel),
+        ],
       ),
-      leading: IconButton(onPressed: ()=>viewModel.backFromNote111(), icon: Icon(Icons.arrow_back)),
     );
   }
-  Widget bodyNote2(Module1ViewModel viewModel) {
-    if (viewModel.selectedNoteItem11 == null) return Text("viewModel.selectedNoteItem11==null");
 
+  Widget bodyNoteHeader(BuildContext context,PageNoteVM viewModel) {
+    if (viewModel.selectedNote11 == null)
+      return Text("viewModel.selectedNoteItem11==null");
+
+    var item = viewModel.selectedNote11!;
     return ComponentE3(
-      title: Text(viewModel.selectedSectionNote1!.name),
-      children: [
-        for (var i in viewModel.selectedSectionNote1!.items)
-          TextButton(
-            onPressed: () => viewModel.onSelectNote11(i),
-            child: Text(i.title + "\r\n" + i.subtitleForSection),
-          ),
+      color: Colors.red,
+      size: SizeE.large,
+      getTitle:(schema,style,theme)=> containerTextField(
+        child: TextField(
+          style: style,
+          onChanged: (v) => viewModel.setNoteTitle(item, v),
+          controller: TextEditingController(text: item.title),
+        ),
+      ),
+      getSubtitle:(schema,style,theme)=>  containerTextField(
+        child: TextField(
+          style: style,
+          onChanged: (v) => viewModel.setNoteSubTitle(item, v),
+          controller: TextEditingController(text: item.subtitle),
+        ),
+      ),
+      leading: IconButton(
+        onPressed: () => viewModel.backNote11(),
+        icon: Icon(Icons.arrow_back),
+      ),
+      settings: [
+        IconButton(
+          onPressed: () async {
+            ManagementList.openManagementPopup<NoteItem111>(
+              dialogContext: context,
+              adu: item.aduNoteItem111,
+              newItem: () {
+                return NoteItem111();
+              },
+              getChild: (NoteItem111 p1) {
+                return Text(p1.name);
+              },
+            );
+          },
+          icon: Icon(Icons.settings),
+        ),
       ],
     );
   }
-  Widget bodyNote3(Module1ViewModel viewModel) {
-    if (viewModel.selectedNoteItem11 == null) return Text("viewModel.selectedNoteItem11==null");
 
+  Widget bodyNoteBody(PageNoteVM viewModel) {
+    if (viewModel.selectedSendItem111 == null)
+      return Text("viewModel.selectedNoteItem11==null");
+
+    var itemNoteFather = viewModel.selectedNote11!;
+    return Expanded(
+      //height: 300,
+      child: ListView(
+        children: [
+          for (var i in itemNoteFather.items)
+            ComponentE3(
+              color: randomColor(),
+              title: containerTextFieldBody(
+                child: TextField(
+                  maxLines: null,
+                  onEditingComplete: () => viewModel.updateItem111(),
+                  onTap: () => viewModel.selectedFocusItem(i),
+                  onChanged: (v) => viewModel.selectFocusItem111!.text = v,
+                  controller: TextEditingController(text: i.text),
+                  decoration: InputDecoration(
+                      labelText: "text"
+                  ),
+                ),
+              ),
+              subtitle: containerTextFieldBody(
+                child: TextField(
+                  onSubmitted: (v) => viewModel.updateItem111(),
+                  onTap: () => viewModel.selectedFocusItem(i),
+                  onChanged: (v) =>
+                  viewModel.selectFocusItem111!.expretionValue = v,
+                  controller: TextEditingController(text: i.expretionValue),
+                  decoration: InputDecoration(
+                      labelText: "expretionValue"
+                  ),
+                ),
+              ),
+              settings: [
+                Column(
+                  children: [
+                    containerTextField(
+                      width: 30,
+                      child: TextField(
+                        onSubmitted: (v) => viewModel.updateItem111(),
+                        onTap: () => viewModel.selectedFocusItem(i),
+                        onChanged: (v) => viewModel.selectFocusItem111!.key = v,
+                        controller: TextEditingController(text: i.key),
+                      ),
+                    ),
+                    Text(i.dateTime.toString()),
+                    Switch(
+                      value: i.isChecked,
+                      onChanged: (b) {
+                        viewModel.selectedFocusItem(i);
+                        viewModel.selectFocusItem111!.isChecked = b;
+                        viewModel.updateItem111();
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget bodyNoteSend(PageNoteVM viewModel) {
+    if (viewModel.selectedSendItem111 == null)
+      return Text("viewModel.selectedNoteItem11==null");
+
+    var i = viewModel.selectedSendItem111!;
     return ComponentE3(
-      title: Text(viewModel.selectedSectionNote1!.name),
-      children: [
-        for (var i in viewModel.selectedSectionNote1!.items)
-          TextButton(
-            onPressed: () => viewModel.onSelectNote11(i),
-            child: Text(i.title + "\r\n" + i.subtitleForSection),
+      color: Colors.green,
+      leading: IconButton(
+        onPressed: () => viewModel.sendMessage(),
+        icon: Icon(Icons.send),
+      ),
+      title: containerTextFieldBody(
+        child: TextField(
+          maxLines: null,
+          onChanged: (v) => viewModel.selectedSendItem111.text = v,
+          controller: TextEditingController(text: i.text),
+          decoration: InputDecoration(
+              labelText: "text"
           ),
+        ),
+      ),
+      subtitle: containerTextFieldBody(
+        child: TextField(
+          onChanged: (v) => viewModel.selectedSendItem111.expretionValue = v,
+          controller: TextEditingController(text: i.expretionValue),
+          decoration: InputDecoration(
+            labelText: "expretionValue",
+            //helperText: "expretionValue" // under textField
+          ),
+        ),
+      ),
+      settings: [
+        Column(
+          children: [
+            containerTextField(
+              width: 30,
+              child: TextField(
+                onChanged: (v) => viewModel.selectedSendItem111.key = v,
+                controller: TextEditingController(text: i.key),
+                decoration: InputDecoration(
+                    labelText: "key"
+                ),
+              ),
+            ),
+            Text(i.dateTime.toString()),
+            Switch(value: i.isChecked,
+                onChanged: (b){
+                  viewModel.selectedSendItem111!.isChecked = b;
+                  viewModel.notifyListener();
+                }),
+          ],
+        ),
       ],
     );
   }
 
-  Widget itemBody(Module1ViewModel viewModel, int index) {
-    return ListTile(
-      title: item1(viewModel, index),
-      subtitle: item2(viewModel, index),
+  Widget containerTextField({required TextField child, double width = 100}) {
+    return SizedBox(
+        width: width,
+        child: child
     );
   }
 
-  Widget item1(Module1ViewModel viewModel, int index) {
-    return Text(viewModel.items[index].title);
+  Widget containerTextFieldBody({required TextField child, double width = 300}) {
+    return containerTextField(child: child,width: width);
+  }
+  Widget containerTextFieldBody2({required TextField child}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+            fit: FlexFit.loose,
+            child: child
+        ),
+      ],
+    );
   }
 
-  Widget item2(Module1ViewModel viewModel, int index) {
-    return Text(viewModel.items[index].subtitle);
-  }
 
-  Widget containerTextField({required TextField child})
-  {
-    return SizedBox(width: 100,child: child,);
+  final random = Random();
+  Color randomColor() {
+    return Color(random.nextInt(0x100000000));
   }
 }
 
-class Module1View extends StatelessWidget {
-  Module1View({super.key}) {
-    viewModel = Module1ViewModel();
+class PageNoteV extends StatelessWidget {
+  PageNoteV({super.key}) {
+    viewModel = PageNoteVM();
   }
 
-  late Module1ViewModel viewModel;
+  late PageNoteVM viewModel;
+
+  void dispose() {}
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: viewModel.loadData(),
+      future: viewModel.load(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return CircularProgressIndicator();
         } else if (snapshot.hasError) {
           return Text('Error: ${snapshot.error}');
         } else {
-          return ChangeNotifierProvider<Module1ViewModel>(
+          return ChangeNotifierProvider<PageNoteVM>(
             create: (_) => viewModel,
-            child: const _Module1ViewBody(),
+            child: _PageNoteVBody(),
           );
         }
       },
     );
   }
 
-  // Define your service methods here
+// Define your service methods here
 }

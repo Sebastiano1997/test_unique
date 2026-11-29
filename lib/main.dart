@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:test_unique/pages/PageNote/Modules/Module1/UI/V/Module1View.dart';
 import 'package:test_unique/pages/PageNote/ui/PageNotePage.dart';
+import 'Template/Startup_Template/Modules/Module1/UI/V/Module1View.dart';
 import 'management_list_translation.dart';
 import 'pages/PageOut/ui/PageOutPage.dart';
 import 'pages/CalendarApp/ui/CalendarApp.dart';
@@ -43,8 +45,8 @@ class _MainShellState extends State<MainShell> {
 
   final List<PageDescriptor> _pages = [
     //PageDescriptor(title: 'StartWidgetReorderListPage', icon: Icons.other_houses_outlined, page: ManagementListExamplePage() ),
+    PageDescriptor(title: 'Module1View', icon: Icons.other_houses_outlined, page: PageNoteV()),
     const PageDescriptor(title: 'PageOutPage', icon: Icons.other_houses_outlined, page: PageOutPage()),
-    const PageDescriptor(title: 'PageNotePage', icon: Icons.other_houses_outlined, page: PageNotePage()),
     const PageDescriptor(title: 'Home', icon: Icons.home, page: _HomePlaceholder()),
     const PageDescriptor(title: 'Page Out', icon: Icons.view_list, page: PageOutPage()),
     //PageDescriptor(title: 'AlarmManagerExampleApp', icon: Icons.alarm, page: AlarmManagerExampleApp()),
@@ -69,15 +71,15 @@ class _MainShellState extends State<MainShell> {
               ),
               ..._pages.asMap().entries.map(
                     (entry) => ListTile(
-                      leading: Icon(entry.value.icon),
-                      title: Text(entry.value.title),
-                      selected: entry.key == _selectedIndex,
-                      onTap: () {
-                        setState(() => _selectedIndex = entry.key);
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ),
+                  leading: Icon(entry.value.icon),
+                  title: Text(entry.value.title),
+                  selected: entry.key == _selectedIndex,
+                  onTap: () {
+                    setState(() => _selectedIndex = entry.key);
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
             ],
           ),
         ),
