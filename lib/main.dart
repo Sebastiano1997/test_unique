@@ -16,11 +16,20 @@ void main() => runApp(const MyApp());
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  ThemeData _buildAppTheme() {
+    final ColorScheme colorScheme = ColorScheme.fromSeed(
+      seedColor: Colors.blue,
+      brightness: Brightness.dark,
+    );
+
+    return ThemeData(colorScheme: colorScheme);
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Demo: Selettore Pagine - Riorganizzato',
-      theme: ThemeData(primarySwatch: Colors.blue),
+      theme: _buildAppTheme(),
       home: const MainShell(),
     );
   }
@@ -47,6 +56,7 @@ class _MainShellState extends State<MainShell> {
     //PageDescriptor(title: 'StartWidgetReorderListPage', icon: Icons.other_houses_outlined, page: ManagementListExamplePage() ),
     const PageDescriptor(title: 'PageOutPage', icon: Icons.other_houses_outlined, page: PageOutPage()),
     PageDescriptor(title: 'Module1View', icon: Icons.other_houses_outlined, page: PageNoteV()),
+    const PageDescriptor(title: 'PageOutPage', icon: Icons.other_houses_outlined, page: PageOutPage()),
     const PageDescriptor(title: 'Home', icon: Icons.home, page: _HomePlaceholder()),
     const PageDescriptor(title: 'Page Out', icon: Icons.view_list, page: PageOutPage()),
     //PageDescriptor(title: 'AlarmManagerExampleApp', icon: Icons.alarm, page: AlarmManagerExampleApp()),

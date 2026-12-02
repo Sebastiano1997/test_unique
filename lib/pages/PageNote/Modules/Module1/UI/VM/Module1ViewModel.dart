@@ -1,6 +1,7 @@
 
 
 import 'package:flutter/cupertino.dart';
+import 'package:math_expressions/math_expressions.dart';
 import 'package:test_unique/dependencies/services/ISaveLoad.dart';
 import 'package:test_unique/management_list_translation.dart';
 import 'package:test_unique/pages/PageNote/Modules/Module1/DAL/Module1DAL.dart';
@@ -16,12 +17,17 @@ class PageNoteVM extends ChangeNotifier {
   PageNoteVM()
   {
     dal=PageNoteDAL(this);
-
+    sections=[];
   }
 
   // DM
 
-  late List<Section1> sections;
+  late List<Section1> _sections;
+  List<Section1> get sections=>_sections;
+  set sections(List<Section1> v){
+   _sections=v;
+   aduSection=ADU<Section1>(this.sections,callBack: () async =>notifyListeners());
+  }
 
   // M
   late PageNoteDAL dal;
@@ -79,7 +85,6 @@ class PageNoteVM extends ChangeNotifier {
         ),
       ];
 
-    aduSection=ADU<Section1>(this.sections,callBack: () async =>notifyListeners());
   }
 
   // --------------------------------
@@ -143,7 +148,10 @@ class PageNoteVM extends ChangeNotifier {
   // --------------------------------
 
   void selectedFocusItem(NoteItem111 item) {
-    selectFocusItem111 = item;
+    if(selectFocusItem111!=item) {
+      selectFocusItem111 = item;
+      notifyListener();
+    }
   }
 
   void updateItem111() {
@@ -170,13 +178,103 @@ class PageNoteVM extends ChangeNotifier {
         .toList() ??
         [];
   }
+
+
+  // SHOW KEYS
+
+  List<String> showKey(String str) {
+    final list = getAllKey();
+
+    return list
+        .where((key) => key.isNotEmpty && str.contains(key))
+        .toList();
+  }
+
+  // GET EXPRESSION ITEM
+
+  double getExpressionItem(NoteItem111 item) {
+    String expression = item.expretionValue;
+
+    final listKeyAll = getAllKey();
+
+    final List<String> listKey = [];
+
+    for (final key in listKeyAll) {
+      if (key.isEmpty) continue;
+
+      final found = RegExp(
+        r'\b' + RegExp.escape(key) + r'\b',
+        caseSensitive: false,
+      ).hasMatch(expression);
+
+      if (found && !listKey.contains(key)) {
+        listKey.add(key);
+      }
+    }
+
+    for (final key in listKey) {
+      final listItemKey = selectedSection1!.notes
+          .expand((note) => note.items)
+          .where((item) => item.key == key)
+          .toList();
+
+      if (listItemKey.isNotEmpty) {
+        double result = 0;
+
+        for (final itemFound in listItemKey) {
+          result += getExpressionItem(itemFound);
+        }
+
+        expression = expression.replaceAll(
+          RegExp(
+            r'\b' + RegExp.escape(key) + r'\b',
+            caseSensitive: false,
+          ),
+          result.toString(),
+        );
+      }
+    }
+
+    return getExpression(expression);
+  }
+
+  // EVALUATE EXPRESSION
+
+  double getExpression(String expression) {
+    if(expression.isEmpty) return 0;
+
+    final parser = Parser();
+
+    final exp = parser.parse(expression);
+
+    final context = ContextModel();
+
+    double result=0;
+    try{
+      result = exp.evaluate(
+        EvaluationType.REAL,
+        context,
+      );
+    }catch(ex)
+    {
+      return 0;
+    }
+
+    return result;
+  }
+
 }
 
 
 class Section1 implements IItemForManagement{
   @override
   String name;
-  List<Note11> notes;
+  List<Note11> _notes=[];
+  List<Note11> get notes=>_notes;
+  set notes(List<Note11> v){
+    _notes=v;
+    aduNote11=ADU<Note11>(notes,callBack:() async { vm.notifyListener(); },);
+  }
 
   late ADU<Note11> aduNote11;
 
@@ -184,12 +282,12 @@ class Section1 implements IItemForManagement{
 
   Section1({
     required this.vm,
-    this.notes=const [],
+    List<Note11> notes=const [],
     this.name = '',
   })
   {
-    if(notes.isEmpty) notes=[];
-    aduNote11=ADU<Note11>(notes,callBack:() async { vm.notifyListener(); },);
+    if(notes.isEmpty) this.notes=[];
+    else this.notes=notes;
   }
 
   @override
@@ -201,7 +299,12 @@ class Section1 implements IItemForManagement{
 class Note11 implements IItemForManagement {
   String title;
   String subtitle;
-  List<NoteItem111> items;
+  List<NoteItem111> _items=[];
+  List<NoteItem111> get items=>_items;
+  set items(List<NoteItem111> v){
+    _items=v;
+    aduNoteItem111=ADU<NoteItem111>(items,callBack:() async { vm.notifyListener(); },);
+  }
 
   PageNoteVM vm;
 
@@ -209,10 +312,10 @@ class Note11 implements IItemForManagement {
     required this.vm,
     this.title = '',
     this.subtitle = '',
-    this.items=const []
+    List<NoteItem111> items=const []
   }) {
-    if(items.isEmpty) items=[];
-    aduNoteItem111=ADU<NoteItem111>(items,callBack:() async =>vm.notifyListener());
+    if(items.isEmpty) this.items=[];
+    else this.items=items;
   }
 
   @override
@@ -243,6 +346,9 @@ class NoteItem111  implements IItemForManagement{
 
   @override
   String get name => text.substring(0,text.length>20?20:null);
+
+  ///  + V
+  FocusNode focusExpression=FocusNode();
 
   @override
   NoteItem111 toCopy() {

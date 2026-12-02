@@ -10,10 +10,8 @@ import '../VM/Module1ViewModel.dart';
 class _PageNoteVBody extends StatelessWidget {
   _PageNoteVBody();
 
-
   @override
   Widget build(BuildContext contextWidget) {
-
     return Consumer<PageNoteVM>(
       builder: (context, viewModel, child) {
         return Column(
@@ -125,7 +123,7 @@ class _PageNoteVBody extends StatelessWidget {
     );
   }
 
-  Widget bodyNoteHeader(BuildContext context,PageNoteVM viewModel) {
+  Widget bodyNoteHeader(BuildContext context, PageNoteVM viewModel) {
     if (viewModel.selectedNote11 == null)
       return Text("viewModel.selectedNoteItem11==null");
 
@@ -133,14 +131,14 @@ class _PageNoteVBody extends StatelessWidget {
     return ComponentE3(
       color: Colors.red,
       size: SizeE.large,
-      getTitle:(schema,style,theme)=> containerTextField(
+      getTitle: (schema, style, theme) => containerTextField(
         child: TextField(
           style: style,
           onChanged: (v) => viewModel.setNoteTitle(item, v),
           controller: TextEditingController(text: item.title),
         ),
       ),
-      getSubtitle:(schema,style,theme)=>  containerTextField(
+      getSubtitle: (schema, style, theme) => containerTextField(
         child: TextField(
           style: style,
           onChanged: (v) => viewModel.setNoteSubTitle(item, v),
@@ -172,8 +170,9 @@ class _PageNoteVBody extends StatelessWidget {
   }
 
   Widget bodyNoteBody(PageNoteVM viewModel) {
-    if (viewModel.selectedSendItem111 == null)
+    if (viewModel.selectedSendItem111 == null) {
       return Text("viewModel.selectedNoteItem11==null");
+    }
 
     var itemNoteFather = viewModel.selectedNote11!;
     return Expanded(
@@ -190,28 +189,101 @@ class _PageNoteVBody extends StatelessWidget {
                   onTap: () => viewModel.selectedFocusItem(i),
                   onChanged: (v) => viewModel.selectFocusItem111!.text = v,
                   controller: TextEditingController(text: i.text),
-                  decoration: InputDecoration(
-                      labelText: "text"
-                  ),
+                  decoration: InputDecoration(labelText: "text"),
                 ),
               ),
-              subtitle: containerTextFieldBody(
-                child: TextField(
-                  onSubmitted: (v) => viewModel.updateItem111(),
-                  onTap: () => viewModel.selectedFocusItem(i),
-                  onChanged: (v) =>
-                  viewModel.selectFocusItem111!.expretionValue = v,
-                  controller: TextEditingController(text: i.expretionValue),
-                  decoration: InputDecoration(
-                      labelText: "expretionValue"
-                  ),
+              subtitle:
+                  /*
+              Container(
+                width: 100,
+                child: RawAutocomplete<String>(
+                  optionsBuilder: (TextEditingValue value) {
+                    if (value.text.isEmpty) {
+                      return viewModel.getAllKey();
+                    }
+
+                    // Parola che stai scrivendo
+                    final words = value.text.split(RegExp(r'[+\-*#neRemoveIt/()]'));
+                    final lastWord = words.last.toLowerCase();
+
+                    if (lastWord.isEmpty) return [];
+
+                    return viewModel.getAllKey()
+                        .where((key) => key.toLowerCase().startsWith(lastWord))
+                        .toList();
+                  },
+
+                  onSelected: (String selection) {
+                    debugPrint('Selezionato: $selection');
+                  },
+
+                  fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
+                    return TextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      decoration: const InputDecoration(
+                        labelText: 'expressionValue',
+                      ),
+                    );
+                  },
+                  optionsViewBuilder: (
+                      BuildContext context,
+                      void Function(String) onSelected,
+                      Iterable<String> options,
+                      ) {
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Material(
+                        elevation: 4,
+                        child: SizedBox(
+                          width: 250,
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            itemCount: options.length,
+                            itemBuilder: (context, index) {
+                              final option = options.elementAt(index);
+
+                              return ListTile(
+                                dense: true,
+                                title: Text(option),
+                                onTap: () {
+                                  onSelected(option);
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
+    */
+                  containerTextFieldBody(
+                    child: TextField(
+                      focusNode: i.focusExpression,
+                      onSubmitted: (v) {
+                        return viewModel.updateItem111();
+                      },
+                      onTap: () {
+                        viewModel.selectedFocusItem(i);
+                      },
+                      onChanged: (v) {
+                        viewModel.selectFocusItem111!.expretionValue = v;
+                      },
+                      controller: TextEditingController(
+                        text: _getExpression(viewModel, i),
+                      ),
+                      decoration: InputDecoration(labelText: "expressionValue"),
+                      //ignore//undoController: UndoHistoryController(value: UndoHistoryValue(canUndo: true)),
+                    ),
+                  ),
               settings: [
                 Column(
                   children: [
                     containerTextField(
-                      width: 30,
+                      width: 40,
                       child: TextField(
                         onSubmitted: (v) => viewModel.updateItem111(),
                         onTap: () => viewModel.selectedFocusItem(i),
@@ -253,9 +325,7 @@ class _PageNoteVBody extends StatelessWidget {
           maxLines: null,
           onChanged: (v) => viewModel.selectedSendItem111.text = v,
           controller: TextEditingController(text: i.text),
-          decoration: InputDecoration(
-              labelText: "text"
-          ),
+          decoration: InputDecoration(labelText: "text"),
         ),
       ),
       subtitle: containerTextFieldBody(
@@ -276,17 +346,17 @@ class _PageNoteVBody extends StatelessWidget {
               child: TextField(
                 onChanged: (v) => viewModel.selectedSendItem111.key = v,
                 controller: TextEditingController(text: i.key),
-                decoration: InputDecoration(
-                    labelText: "key"
-                ),
+                decoration: InputDecoration(labelText: "key"),
               ),
             ),
             Text(i.dateTime.toString()),
-            Switch(value: i.isChecked,
-                onChanged: (b){
-                  viewModel.selectedSendItem111!.isChecked = b;
-                  viewModel.notifyListener();
-                }),
+            Switch(
+              value: i.isChecked,
+              onChanged: (b) {
+                viewModel.selectedSendItem111!.isChecked = b;
+                viewModel.notifyListener();
+              },
+            ),
           ],
         ),
       ],
@@ -294,31 +364,35 @@ class _PageNoteVBody extends StatelessWidget {
   }
 
   Widget containerTextField({required TextField child, double width = 100}) {
-    return SizedBox(
-        width: width,
-        child: child
-    );
+    return SizedBox(width: width, child: child);
   }
 
-  Widget containerTextFieldBody({required TextField child, double width = 300}) {
-    return containerTextField(child: child,width: width);
+  Widget containerTextFieldBody({
+    required TextField child,
+    double width = 300,
+  }) {
+    return containerTextField(child: child, width: width);
   }
+
   Widget containerTextFieldBody2({required TextField child}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-            fit: FlexFit.loose,
-            child: child
-        ),
-      ],
+      children: [Flexible(fit: FlexFit.loose, child: child)],
     );
   }
 
-
   final random = Random();
+
   Color randomColor() {
     return Color(random.nextInt(0x100000000));
+  }
+
+  String _getExpression(PageNoteVM vm, NoteItem111 i) {
+    if (vm.selectFocusItem111 == i) {
+      return i.expretionValue;
+    } else {
+      return vm.getExpressionItem(i).toString();
+    }
   }
 }
 
@@ -328,8 +402,6 @@ class PageNoteV extends StatelessWidget {
   }
 
   late PageNoteVM viewModel;
-
-  void dispose() {}
 
   @override
   Widget build(BuildContext context) {
@@ -350,5 +422,5 @@ class PageNoteV extends StatelessWidget {
     );
   }
 
-// Define your service methods here
+  // Define your service methods here
 }

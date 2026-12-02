@@ -7,31 +7,30 @@ import '../DM/Module1DM.dart';
 
 
 class PageNoteDAL implements ISaveLoad<PageNoteVM>{
-    PageNoteDAL(this.dm)
+    PageNoteDAL(this.vm)
     {
-        saveLoad=SaveLoadJson(
+        saveLoad=SaveLoadJson<PageNoteVM>(
             keyToSave: "PageNoteDAL",
             toJson: toJson,
             fromJson: fromJson);
     }
 
-    late PageNoteVM dm;
+    PageNoteVM vm;
     late ISaveLoad saveLoad;
 
-    Map<String, dynamic> toJson(i) {
+    Map<String, dynamic> toJson(PageNoteVM i) {
         return {
-            'sections': i.sections.map((e) => Section1DAL(e).toJson()).toList(),
+            'sections': i.sections.map((e) => Section1DAL(vm).toJson(e)).toList(),
         };
     }
 
     PageNoteVM fromJson(Map<String, dynamic> json) {
-        dm=PageNoteVM()
+        return PageNoteVM()
             ..sections = List<Section1>.from(
                 (json['sections'] ?? []).map(
-                        (i) => Section1DAL(Section1(vm:dm)).fromJson(i),
+                        (i) => Section1DAL(i).fromJson(i),
                 ),
             );
-        return dm;
     }
 
   @override
@@ -47,72 +46,70 @@ class PageNoteDAL implements ISaveLoad<PageNoteVM>{
 }
 
 class Section1DAL  {
-    Section1DAL(this.dm);
+    Section1DAL(this.vm);
 
-    late Section1 dm;
+    PageNoteVM vm;
     
-    Map<String, dynamic> toJson() {
+    Map<String, dynamic> toJson(Section1 item) {
         return {
-            'name': dm.name,
-            'notes': dm.notes.map((e) => Note11DAL(e).toJson()).toList(),
+            'name': item.name,
+            'notes': item.notes.map((e) => Note11DAL(vm).toJson(e)).toList(),
         };
     }
 
     Section1 fromJson(Map<String, dynamic> json) {
-        dm = Section1(vm: dm.vm)
+        return Section1(vm: vm)
             ..name = json['name'] ?? ''
             ..notes = List<Note11>.from(
                 (json['notes'] ?? []).map(
-                        (i) => Note11DAL(Note11(vm: dm.vm)).fromJson(i),
+                        (i) => Note11DAL(vm).fromJson(i),
                 ),
             );
-        return dm;
     }
 }
 
 class Note11DAL {
-    Note11DAL(this.dm);
+    Note11DAL(this.vm);
 
-    late Note11 dm;
+    PageNoteVM vm;
 
-    Map<String, dynamic> toJson() {
+    Map<String, dynamic> toJson(Note11 item) {
         return {
-            'title': dm.title,
-            'subtitle': dm.subtitle,
-            'items': dm.items.map((e) => NoteItem111DAL(e).toJson()).toList(),
+            'title': item.title,
+            'subtitle': item.subtitle,
+            'items': item.items.map((e) => NoteItem111DAL(vm).toJson(e)).toList(),
         };
     }
 
     Note11 fromJson(Map<String, dynamic> json) {
-        dm = Note11(vm: dm.vm)
+        return Note11(vm: vm)
             ..title = json['title'] ?? ''
             ..subtitle = json['subtitle'] ?? ''
             ..items = List<NoteItem111>.from(
                 (json['items'] ?? []).map(
-                        (i) => NoteItem111DAL(NoteItem111()).fromJson(i),
+                        (i) => NoteItem111DAL(vm).fromJson(i),
                 ),
             );
-        return dm;
     }
 }
 
 class NoteItem111DAL {
-    NoteItem111DAL(this.dm);
+    NoteItem111DAL(this.vm);
 
-    late NoteItem111 dm;
+    PageNoteVM vm;
 
-    Map<String, dynamic> toJson() {
+    Map<String, dynamic> toJson(NoteItem111 item) {
         return {
-            'text': dm.text,
-            'expretionValue': dm.expretionValue,
-            'isChecked': dm.isChecked.toString(),
-            'key': dm.key,
-            'dateTime': dm.dateTime?.toIso8601String() ?? 'null',
+            'text': item.text,
+            'expretionValue': item.expretionValue,
+            'isChecked': item.isChecked.toString(),
+            'key': item.key,
+            'dateTime': item.dateTime?.toIso8601String() ?? 'null',
         };
     }
 
     NoteItem111 fromJson(Map<String, dynamic> json) {
-        dm=NoteItem111()
+        return NoteItem111()
             ..text = json['text'] ?? ''
             ..expretionValue = json['expretionValue'] ?? ''
             ..isChecked = json['isChecked'] == 'true' ||
@@ -123,7 +120,6 @@ class NoteItem111DAL {
                 ? null
                 : DateTime.parse(json['dateTime']);
 
-        return dm;
     }
 }
 
