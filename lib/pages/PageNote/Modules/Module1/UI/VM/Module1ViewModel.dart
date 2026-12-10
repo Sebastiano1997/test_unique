@@ -26,7 +26,13 @@ class PageNoteVM extends ChangeNotifier {
   List<Section1> get sections=>_sections;
   set sections(List<Section1> v){
    _sections=v;
-   aduSection=ADU<Section1>(this.sections,callBack: () async =>notifyListeners());
+   aduSection=ADU<Section1>(
+       _sections,
+       callBack: () async {
+     notifyListeners();
+     await save();
+   });
+
   }
 
   // M
@@ -72,18 +78,21 @@ class PageNoteVM extends ChangeNotifier {
     // copy DM
     this.sections=item?.sections??[];
     if(this.sections.isEmpty)
-      sections = [
-        Section1(
-          vm: this,
-          name: 'section1',
-          notes: [
-            Note11(vm: this)..title="t"..subtitle="s"
-              ..items=[
-                NoteItem111(text: "text",expretionValue: "10",key: "key")
-              ],
-          ],
-        ),
-      ];
+      {
+        sections = [
+          Section1(
+            vm: this,
+            name: 'section1',
+            notes: [
+              Note11(vm: this)..title="t"..subtitle="s"
+                ..items=[
+                  NoteItem111(text: "text",expretionValue: "10",key: "key")
+                ],
+            ],
+          ),
+        ];
+        await save();
+      }
 
   }
 
@@ -273,7 +282,10 @@ class Section1 implements IItemForManagement{
   List<Note11> get notes=>_notes;
   set notes(List<Note11> v){
     _notes=v;
-    aduNote11=ADU<Note11>(notes,callBack:() async { vm.notifyListener(); },);
+    aduNote11=ADU<Note11>(notes,callBack:() async {
+      vm.notifyListener();
+      await vm.save();
+      },);
   }
 
   late ADU<Note11> aduNote11;
@@ -303,7 +315,11 @@ class Note11 implements IItemForManagement {
   List<NoteItem111> get items=>_items;
   set items(List<NoteItem111> v){
     _items=v;
-    aduNoteItem111=ADU<NoteItem111>(items,callBack:() async { vm.notifyListener(); },);
+    aduNoteItem111=ADU<NoteItem111>(items,callBack:() async
+      {
+        vm.notifyListener();
+        await vm.save();
+      },);
   }
 
   PageNoteVM vm;
@@ -347,13 +363,13 @@ class NoteItem111  implements IItemForManagement{
   @override
   String get name => text.substring(0,text.length>20?20:null);
 
-  ///  + V
-  FocusNode focusExpression=FocusNode();
-
   @override
   NoteItem111 toCopy() {
     return NoteItem111(text: text,expretionValue:expretionValue,isChecked:isChecked,key: key)..dateTime=dateTime;
   }
+
+  ///  + V
+
 }
 
 

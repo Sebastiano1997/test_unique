@@ -25,6 +25,12 @@ class PageNoteDAL implements ISaveLoad<PageNoteVM>{
     }
 
     PageNoteVM fromJson(Map<String, dynamic> json) {
+        PageNoteVM objectThis= PageNoteVM();
+
+        objectThis.sections=List<Section1>.from(
+            json["sections"].map((i) => Section1DAL(vm).fromJson(i)).toList());
+
+        return objectThis;
         return PageNoteVM()
             ..sections = List<Section1>.from(
                 (json['sections'] ?? []).map(
@@ -58,6 +64,13 @@ class Section1DAL  {
     }
 
     Section1 fromJson(Map<String, dynamic> json) {
+        Section1 objectThis= Section1(vm:vm);
+
+        objectThis.name=json['name'] ?? '';
+        objectThis.notes= List<Note11>.from(
+            json["notes"].map((i) => Note11DAL(vm).fromJson(i)).toList());
+
+        return objectThis;
         return Section1(vm: vm)
             ..name = json['name'] ?? ''
             ..notes = List<Note11>.from(
@@ -82,6 +95,14 @@ class Note11DAL {
     }
 
     Note11 fromJson(Map<String, dynamic> json) {
+        Note11 objectThis= Note11(vm: vm);
+
+        objectThis.title=json['title'] ?? '';
+        objectThis.subtitle=json['subtitle'] ?? '';
+        objectThis.items= List<NoteItem111>.from(
+            json["items"].map((i) => NoteItem111DAL(vm).fromJson(i)).toList());
+
+        return objectThis;
         return Note11(vm: vm)
             ..title = json['title'] ?? ''
             ..subtitle = json['subtitle'] ?? ''

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:test_unique/pages/PageNote/Modules/Module1/UI/V/Module1View.dart';
+import 'package:test_unique/pages/PageNote/Modules/Module1/UI/VM/Module1ViewModel.dart';
 import 'package:test_unique/pages/PageNote/ui/PageNotePage.dart';
 import 'Template/Startup_Template/Modules/Module1/UI/V/Module1View.dart';
 import 'management_list_translation.dart';
@@ -11,7 +12,25 @@ import 'pages/HistoryObj/ui/HistoryObj.dart';
 import 'pages/EGI_DartPad/ui/EGI_DartPad.dart';
 import 'pages/Scrapping/ui/Scrapping.dart';
 
-void main() => runApp(const MyApp());
+
+Future<void> test ()async
+{
+
+  PageNoteVM vm=PageNoteVM();
+  await vm.load();
+
+  vm.sections.first.name="aaa";
+  await vm.save();
+  vm.sections.first.name="bbb";
+
+  await vm.load();
+  int x=0;
+}
+void main()
+{
+  //test();
+   runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -54,9 +73,9 @@ class _MainShellState extends State<MainShell> {
 
   final List<PageDescriptor> _pages = [
     //PageDescriptor(title: 'StartWidgetReorderListPage', icon: Icons.other_houses_outlined, page: ManagementListExamplePage() ),
+    if(false) PageDescriptor(title: 'Module1View', icon: Icons.other_houses_outlined, page: PageNoteV()),
     const PageDescriptor(title: 'PageOutPage', icon: Icons.other_houses_outlined, page: PageOutPage()),
     PageDescriptor(title: 'Module1View', icon: Icons.other_houses_outlined, page: PageNoteV()),
-    const PageDescriptor(title: 'PageOutPage', icon: Icons.other_houses_outlined, page: PageOutPage()),
     const PageDescriptor(title: 'Home', icon: Icons.home, page: _HomePlaceholder()),
     const PageDescriptor(title: 'Page Out', icon: Icons.view_list, page: PageOutPage()),
     //PageDescriptor(title: 'AlarmManagerExampleApp', icon: Icons.alarm, page: AlarmManagerExampleApp()),

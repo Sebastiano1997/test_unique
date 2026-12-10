@@ -262,7 +262,6 @@ class _PageNoteVBody extends StatelessWidget {
     */
                   containerTextFieldBody(
                     child: TextField(
-                      focusNode: i.focusExpression,
                       onSubmitted: (v) {
                         return viewModel.updateItem111();
                       },
