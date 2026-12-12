@@ -122,7 +122,7 @@ class NoteItem111DAL {
     Map<String, dynamic> toJson(NoteItem111 item) {
         return {
             'text': item.text,
-            'expretionValue': item.expretionValue,
+            'expretionValue': item.expressionValue,
             'isChecked': item.isChecked.toString(),
             'key': item.key,
             'dateTime': item.dateTime?.toIso8601String() ?? 'null',
@@ -132,7 +132,7 @@ class NoteItem111DAL {
     NoteItem111 fromJson(Map<String, dynamic> json) {
         return NoteItem111()
             ..text = json['text'] ?? ''
-            ..expretionValue = json['expretionValue'] ?? ''
+            ..expressionValue = json['expretionValue'] ?? ''
             ..isChecked = json['isChecked'] == 'true' ||
                 json['isChecked'] == true
             ..key = json['key'] ?? ''

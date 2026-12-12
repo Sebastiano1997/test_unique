@@ -269,7 +269,7 @@ class _PageNoteVBody extends StatelessWidget {
                         viewModel.selectedFocusItem(i);
                       },
                       onChanged: (v) {
-                        viewModel.selectFocusItem111!.expretionValue = v;
+                        viewModel.selectFocusItem111!.expressionValue = v;
                       },
                       controller: TextEditingController(
                         text: _getExpression(viewModel, i),
@@ -329,8 +329,8 @@ class _PageNoteVBody extends StatelessWidget {
       ),
       subtitle: containerTextFieldBody(
         child: TextField(
-          onChanged: (v) => viewModel.selectedSendItem111.expretionValue = v,
-          controller: TextEditingController(text: i.expretionValue),
+          onChanged: (v) => viewModel.selectedSendItem111.expressionValue = v,
+          controller: TextEditingController(text: i.expressionValue),
           decoration: InputDecoration(
             labelText: "expretionValue",
             //helperText: "expretionValue" // under textField
@@ -388,7 +388,7 @@ class _PageNoteVBody extends StatelessWidget {
 
   String _getExpression(PageNoteVM vm, NoteItem111 i) {
     if (vm.selectFocusItem111 == i) {
-      return i.expretionValue;
+      return i.expressionValue;
     } else {
       return vm.getExpressionItem(i).toString();
     }

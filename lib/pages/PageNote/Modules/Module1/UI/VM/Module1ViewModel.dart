@@ -1,5 +1,4 @@
 
-
 import 'package:flutter/cupertino.dart';
 import 'package:math_expressions/math_expressions.dart';
 import 'package:test_unique/dependencies/services/ISaveLoad.dart';
@@ -86,7 +85,7 @@ class PageNoteVM extends ChangeNotifier {
             notes: [
               Note11(vm: this)..title="t"..subtitle="s"
                 ..items=[
-                  NoteItem111(text: "text",expretionValue: "10",key: "key")
+                  NoteItem111(text: "text",expressionValue: "10",key: "key")
                 ],
             ],
           ),
@@ -202,7 +201,7 @@ class PageNoteVM extends ChangeNotifier {
   // GET EXPRESSION ITEM
 
   double getExpressionItem(NoteItem111 item) {
-    String expression = item.expretionValue;
+    String expression = item.expressionValue;
 
     final listKeyAll = getAllKey();
 
@@ -244,12 +243,20 @@ class PageNoteVM extends ChangeNotifier {
       }
     }
 
-    return getExpression(expression);
+    return _getExpression(expression);
+  }
+
+  String formatText(String text)
+  {
+    Map<String,String> map={
+      "username":"aa"
+    };
+    return _formatText(text, map);
   }
 
   // EVALUATE EXPRESSION
 
-  double getExpression(String expression) {
+  double _getExpression(String expression) {
     if(expression.isEmpty) return 0;
 
     final parser = Parser();
@@ -270,6 +277,16 @@ class PageNoteVM extends ChangeNotifier {
     }
 
     return result;
+  }
+
+  String _formatText(String text,Map<String,String> mapSymbol)
+  {
+    String symbol="%";
+    for(var key in mapSymbol.keys)
+      {
+        text=text.replaceAll(symbol+key+symbol, mapSymbol[key]!);
+      }
+    return text;
   }
 
 }
@@ -347,25 +364,24 @@ class Note11 implements IItemForManagement {
 
 class NoteItem111  implements IItemForManagement{
   String text;
-  String expretionValue;
+  String expressionValue;
   bool isChecked;
   String key;
   DateTime? dateTime;
 
   NoteItem111({
     this.text = '',
-    this.expretionValue = '',
+    this.expressionValue = '',
     this.isChecked = false,
     this.key = '',
-  }){
-  }
+  });
 
   @override
   String get name => text.substring(0,text.length>20?20:null);
 
   @override
   NoteItem111 toCopy() {
-    return NoteItem111(text: text,expretionValue:expretionValue,isChecked:isChecked,key: key)..dateTime=dateTime;
+    return NoteItem111(text: text,expressionValue:expressionValue,isChecked:isChecked,key: key)..dateTime=dateTime;
   }
 
   ///  + V
